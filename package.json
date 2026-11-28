@@ -11,6 +11,7 @@
     "dev:api": "npm run dev -w @tlog/api",
     "dev:tui": "bun run dev -w @tlog/tui",
     "dev:sdk": "npm run dev -w @tlog/logger",
+    "lint":"npx tsc --noEmit -p apps/api && npx tsc --noEmit -p apps/tui && npx tsc --noEmit -p packages/sdk",
     "build:all": "npx tsc -p apps/api && npx tsc -p apps/tui && npx tsc -p packages/sdk",
     "test": "npm test --workspaces --if-present"
   },

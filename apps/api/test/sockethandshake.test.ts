@@ -1,6 +1,6 @@
 import { before, after, test } from "node:test";
 import assert from "node:assert";
-import { build } from "../api/app.ts";
+import { build } from "../src/app.ts";
 import { buildSocket } from "./mocks/socket.ts";
 
 /**

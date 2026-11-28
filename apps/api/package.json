@@ -9,7 +9,8 @@
     "dev": "node --watch src/server.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
-    "test": "node --env-file=.env --test"
+    "test": "node --env-file=.env --test test/**",
+    "testFile": "node --env-file=.env --test"
   },
   "keywords": [],
   "author": "",

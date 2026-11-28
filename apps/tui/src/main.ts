@@ -21,8 +21,8 @@ async function main(){
 		 let pid = Number(readFileSync(pidPath, "utf8"));
 		 if(pid){
 			 try{
-			 process.kill(-pid, "SIGTERM"); 
-			 unlinkSync(pidPath);
+				 process.kill(-pid, "SIGTERM"); 
+				 unlinkSync(pidPath);
 			 }catch(e:Error | any){
 				 if(e.code === "ENOENT") console.log("There was no child"); 
 			 }
@@ -36,7 +36,7 @@ async function main(){
 	 const destroy = await build(); 
 
 	process.on("SIGINT", () => {
-		// spawn child thread 
+		// spawn child process 
 		// child will handle the socket connection continuosly writting logs to db 
 		destroy();
 		process.exit(0);
