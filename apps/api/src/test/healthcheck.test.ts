@@ -1,7 +1,7 @@
 import {describe, before, after, test} from "node:test";
 import request from "supertest";
 import assert from "node:assert";
-import { build } from "../src/app.ts";
+import { build } from "../app.ts";
 
 
 let app:any;

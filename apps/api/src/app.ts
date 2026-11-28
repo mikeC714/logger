@@ -4,7 +4,6 @@ import { sendLog } from "@tlog/lib";
 import fastifyRateLimit from "@fastify/rate-limit";
 import { ERR_PLUGIN } from "./plugins/err.plugin.ts";
 import { SOCKET_PLUGIN } from "./plugins/ws.plugin.ts";
-import { CHECK_HEALTH_CRON } from "./plugins/health.plugin.ts";
 import { logRoutes } from "./module/log.routes.ts";
 import { healthRoutes } from "./module/health.routes.ts";
 import type { FastifyInstance } from "fastify";
@@ -35,11 +34,12 @@ function createLogStream(getApp: () => FastifyInstance | undefined) {
 export async function build(opts={}){
 	let app:FastifyInstance | undefined;
 	app = fastify({
-		logger:{ 
-			// instead of passing app to log stream
-			// app is passed via callBack and is used whenever the createLogStream is needed
-			stream: createLogStream(() => app) 
-		}, ...opts 
+			logger:{ 
+				// instead of passing app to log stream
+				// app is passed via callBack and is used whenever the createLogStream is needed
+				stream: createLogStream(() => app) 
+			},
+			...opts 
 	});
 	await app.register(fastifyRateLimit, {
 		max:100,
@@ -47,7 +47,6 @@ export async function build(opts={}){
 	});
 	app.register(ERR_PLUGIN);
 	await app.register(SOCKET_PLUGIN);
-	await app.register(CHECK_HEALTH_CRON);
 	await app.register(logRoutes, { prefix: "/api" });
 	await app.register(healthRoutes, { prefix:"/api" })
 	return app;

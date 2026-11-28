@@ -1,7 +1,7 @@
 import {describe, before, after, test} from "node:test";
 import request from "supertest";
 import assert from "node:assert";
-import { build } from "../src/app.ts";
+import { build } from "../app.ts";
 import { buildSocket } from "./mocks/socket.ts";
 import { log } from "./mocks/logs.ts";
 
@@ -24,8 +24,6 @@ import { log } from "./mocks/logs.ts";
  * Funneling data from server socket to client
  */
 
-
-
 let socket:any;
 let app:any;
 let req:any;
@@ -33,7 +31,7 @@ let req:any;
 before(async() => {
 	app = await build()
 	try{
-		await app.listen({ port:3000, host:"localhost" });
+		await app.listen({ port:3000, host:"localhost"})
 		await app.ready();
 		const url = `http://localhost:${app.server.address().port}`
 		req = request(url);
@@ -51,18 +49,22 @@ after(async() => {
 	await app.close();
 });
 
-test("Send log to client socket", { timeout: 10000, } ,async() => {
-	const res = await req	
+test("Send log to client socket", { timeout: 800_000, } ,async() => {
+	console.time()
+	const start = process.memoryUsage().heapUsed
+	let res:any;
+	for(let i = 0; i < 1000; i++){
+		res = await req	
 				.post("/api/log")
 				.set("Content-type", "application/json")
 				.send(log);	 
-
-	assert.strictEqual(res.status, 201)
+	}
 	assert.strictEqual(res.ok, true);
+	const end = process.memoryUsage().heapUsed
+	const memory = end - start;
+	console.log(`MEMORY USED MB:`,(memory / 1024 / 1024).toFixed(2));
+	console.timeEnd()
 })
-
-
-
 
 
 

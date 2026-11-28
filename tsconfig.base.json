@@ -9,7 +9,7 @@
 	"noUncheckedIndexedAccess": true,
 	"exactOptionalPropertyTypes": true,
 	"allowImportingTsExtensions":true,
-	"rewriteRelativeExtensions":true,
+	"rewriteRelativeImportExtensions":true,
 	"noImplicitReturns": true,
 	"strict": true,
 	"verbatimModuleSyntax": true,

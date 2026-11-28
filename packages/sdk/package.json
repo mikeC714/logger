@@ -13,6 +13,8 @@
   },
   "files":["dist"],
   "scripts": {
+	 "test": "node --env-file=.env --test test/**",
+	 "testFile": "node --env-file=.env --test"
   },
   "devDependencies": {
   },
