@@ -14,12 +14,9 @@ dist/
 # SERVER ONLY Encryption
 packages/lib
 
-
-
 # Package Manager
 bun.lock
 bun.lockb
-
 
 # OS
 .DS_Store
