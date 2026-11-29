@@ -12,7 +12,7 @@ dist/
 
 
 # SERVER ONLY Encryption
-packages/lib
+packages/lib/
 
 # Package Manager
 bun.lock
