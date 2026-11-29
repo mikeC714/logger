@@ -51,12 +51,14 @@ export class Log {
 
 
 	// CREATING A BANK
-	create = async(projectKey:string):Promise<void> => {
+	create = async(projectKey:string):Promise<boolean | void> => {
 		if(this.LogKeys.has(projectKey)) return; 
 		try{
 			const secret = Bun.SHA256.hash(projectKey, "hex");
 			this.db.create(projectKey, secret);
 			this.LogKeys.set(projectKey, secret);
+
+			return true;
 		}catch(e){
 			console.error("FAILURE. Failed to create log");	
 		};

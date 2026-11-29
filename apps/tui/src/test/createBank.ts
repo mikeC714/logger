@@ -1,7 +1,7 @@
 import { beforeAll, afterAll, test, expect } from "bun:test";
 import { createDB } from "./utils/createDb.ts";
-import { randomBytes } from "node:crypto";
 import { DB } from "../app/db.ts";
+import { Log } from "../app/log.ts";
 
 // Instantiate a memory based sqlite db;
 // then it should call DB class method create
@@ -11,12 +11,12 @@ import { DB } from "../app/db.ts";
 
 let database:any;
 let db:DB; 
-let secret:string;
+let log:Log;
 
 beforeAll(async() => {
 	database = createDB();
 	db = new DB(database);
-	secret = randomBytes(12).toString("base64url");
+	log = new Log(db);
 });
 
 afterAll(async() => {
@@ -25,7 +25,7 @@ afterAll(async() => {
 
 test("Create Bank return value should be true once creation is complete", () => {
 	try{
-		const res = db.create("TEST_BANK");
+		const res:any = log.create("TEST_BANK");
 		expect(res).toBe(true);
 	}catch(e){
 		console.error(e)
