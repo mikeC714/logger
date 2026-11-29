@@ -79,7 +79,6 @@ export class DB{
 	deleteKey = (key:string) => {
 		try{
 			this.db.run("DELETE FROM bank WHERE project_key = ?", [key]);
-			return true;
 		}catch(e){
 			console.error("Failed to delete log", e);	
 		}
@@ -88,7 +87,6 @@ export class DB{
 	deleteAllKeys = () => {
 		try{
 			this.db.query("DELETE FROM bank").run();
-			return true;
 		}catch(e){
 		}
 	}

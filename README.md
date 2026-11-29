@@ -1,7 +1,10 @@
-# T:Log Node.js Library
+# T:Log Library
 
 
 This guide is assuming that you have already installed the T:Log app 
+
+
+
 
 
 ## Installation
@@ -9,6 +12,10 @@ This guide is assuming that you have already installed the T:Log app
 Install package with:
 
     npm install @tlog
+
+
+
+
 
 
 ## Configuration 
@@ -23,6 +30,9 @@ The package needs your userKey and projectKey:
         projectKey:"Name of the log"
     });
 ```
+
+
+
 
 
 ## Basic Usage
@@ -49,5 +59,33 @@ The package needs your userKey and projectKey:
 		return res.status(err.statusCode || status).json({ error: err.message })
 	});
 ```
+
+
+
+
+
+# Client 
+
+This portion goes over the client application of T:log
+
+
+
+
+
+## Installation
+
+Install globally with:
+    
+    npm install -g @tlog/client
+
+
+
+
+
+
+## Functions 
+
+
+// ADD VIDEO CONTAINING THE ACTIONS AND WHAT THEY DO 
 
 
