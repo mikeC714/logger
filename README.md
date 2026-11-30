@@ -9,6 +9,7 @@ This guide is assuming that you have already installed the T:Log app
 
 ## Installation
 
+
 Install package with:
 
     npm install @tlog
@@ -17,8 +18,8 @@ Install package with:
 
 
 
-
 ## Configuration 
+
 
 The package needs your userKey and projectKey:
 
@@ -73,6 +74,7 @@ This portion goes over the client application of T:log
 
 
 ## Installation
+
 
 Install globally with:
     
