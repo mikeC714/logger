@@ -1,6 +1,7 @@
 import "dotenv/config";
 import fastify from "fastify";
-import { sendLog } from "@tlog/lib";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import fastifyRateLimit from "@fastify/rate-limit";
 import { ERR_PLUGIN } from "./plugins/err.plugin.ts";
 import { SOCKET_PLUGIN } from "./plugins/ws.plugin.ts";
@@ -10,7 +11,7 @@ import type { FastifyInstance } from "fastify";
 
 // callback is used to be able to obtain the app instance 
 // this is due to the once the stream is being instantiated app will most likely be undefined still testing this out
-function createLogStream(getApp: () => FastifyInstance | undefined) {
+function createLogStream(getApp: () => FastifyInstance | undefined){
 	return {
 		async write(msg: string) {
 			try {
@@ -28,7 +29,7 @@ function createLogStream(getApp: () => FastifyInstance | undefined) {
 			}
 		},
 	};
-}
+};
 
 
 export async function build(opts={}){
@@ -38,6 +39,10 @@ export async function build(opts={}){
 				// instead of passing app to log stream
 				// app is passed via callBack and is used whenever the createLogStream is needed
 				stream: createLogStream(() => app) 
+			},
+			https:{
+				key:readFileSync(join("")),
+				cert:readFileSync(join("")),
 			},
 			...opts 
 	});
