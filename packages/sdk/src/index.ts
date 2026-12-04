@@ -55,7 +55,7 @@ export class Logger{
 		// validate the shape of the parameters
 		this._validate(log);	
 
-		// clear timer if there were any previous additions to the batch previously
+		// clear timer if there were any previous additions to the batch 
 		if(this.timer !== null) clearTimeout(this.timer);
 
 		try{
@@ -67,18 +67,16 @@ export class Logger{
 
 			// if batch isn't empty start timer to prevent logs from going stale within batch		
 			if(this.batch.length > 0){
-				new Promise((res, rej) => { 
-					this.timer = setTimeout(async() => {
-						try{
-							res(await this._flush());
-						}catch(e:Error | any){
-							rej(e);
-						};
-					}, this.timeLimit);
-				});
+				this.timer = setTimeout(async() => {
+					try{
+						await this._flush();
+					}catch(e:Error | any){
+						throw e;
+					};
+				}, this.timeLimit);
 			};
 
-		}catch{}
+		}catch{ }
 	};
 
 	private notify = async(lvl:string, msg:string, meta:object = this.metaOpts) => {
@@ -92,6 +90,9 @@ export class Logger{
 	};
 
 	private _flush = async() => {
+		// reset timer
+		this.timer = null;
+
 		try{
 			// encrypt the user's keys since this is vunerable
 			const key = await encrypt(this.config.userKey);
@@ -101,7 +102,7 @@ export class Logger{
 				headers:{
 					"Content-Type": "application/json"
 				},
-				body: JSON.stringify({key, projectKey:this.config.projectKey, logs:this.batch})
+				body: JSON.stringify({ key, projectKey:this.config.projectKey, logs:this.batch })
 			}).then(res => res.json());	
 
 
@@ -109,9 +110,15 @@ export class Logger{
 			// FAIL try again in 2 1/2 seconds
 			// SUCCESS clear batch
 			if(res.ok !== true){
-				setTimeout(async() => {
-					await this._flush();
-				}, 2500);
+				await new Promise((res, rej) => {
+					setTimeout(async() => {
+						try{
+							res(await this._flush());
+						}catch(e:Error | any){
+							rej(e)
+						}
+					}, 2500);
+				});
 			}else if(res.ok === true){
 				this.batch = [];
 			}
