@@ -40,41 +40,45 @@ export class Logger{
 		this._verify();
 	}
 
-	private _verify(){
+	private _verify = () => {
 		//check the keys
 		//if any are not defined an error will be thrown
-
 		if(this.config.userKey === "" || this.config.projectKey === "") throw new ConfigurationError("Failed to provide all necessary keys in order to utilize logger.");
 	};
 
-	private _validate(options:LOG_OPTS){
+	private _validate = (options:LOG_OPTS) => {
 		if(!this.LEVELS.includes(options.lvl)) throw new Error(`${options.lvl} parameter isn't a value for LVL: ${this.LEVELS}`);
 		if(Object.keys(this.metaOpts).every((key) => this.metaOpts[key] !== options[key])) throw new Error(`${JSON.stringify(options)} don't match the given fields ${JSON.stringify(this.metaOpts)}`); 
 	};
 
-	public log = async(options:LOG_OPTS):Promise<void | any> => {
+	public log = async(log:LOG_OPTS):Promise<void | any> => {
 		// validate the shape of the parameters
-		this._validate(options);	
+		this._validate(log);	
 
-		// check the length of the batch 
-		// if the batch length isn't at limit push item into batch
 		// clear timer if there were any previous additions to the batch previously
-		if(this.batch.length !== this.batchLimit && this.timer !== null){
-			this.batch.push(options);
-			clearTimeout(this.timer);
-		};
+		if(this.timer !== null) clearTimeout(this.timer);
 
 		try{
 			// if batch length is at limit call flush
-			if(this.batch.length >= this.batchLimit){ 
-				return await this.flush();	
+			if(this.batch.length >= this.batchLimit) await this._flush();
+
+			// push log to batch
+			this.batch.push(log);
+
+			// if batch isn't empty start timer to prevent logs from going stale within batch		
+			if(this.batch.length > 0){
+				new Promise((res, rej) => { 
+					this.timer = setTimeout(async() => {
+						try{
+							res(await this._flush());
+						}catch(e:Error | any){
+							rej(e);
+						};
+					}, this.timeLimit);
+				});
 			};
 
-			// if limit isn't met but there are logs don't allow them to go stale
-			// instead run a timer that calls flush when expiration limit ends (5seconds); 
-			return this.timer = new Promise((res) => setTimeout(async() => res(await this.flush()), this.timeLimit));
 		}catch{}
-
 	};
 
 	private notify = async(lvl:string, msg:string, meta:object = this.metaOpts) => {
@@ -82,12 +86,12 @@ export class Logger{
 			try{
 			// use notifcations library 
 			}catch(err){
-				//logger err to alerts
+				// logger err to alerts
 			}
 		}
 	};
 
-	private flush = async() => {
+	private _flush = async() => {
 		try{
 			// encrypt the user's keys since this is vunerable
 			const key = await encrypt(this.config.userKey);
@@ -106,7 +110,7 @@ export class Logger{
 			// SUCCESS clear batch
 			if(res.ok !== true){
 				setTimeout(async() => {
-					await this.flush();
+					await this._flush();
 				}, 2500);
 			}else if(res.ok === true){
 				this.batch = [];

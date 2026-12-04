@@ -29,7 +29,6 @@ async function main(){
 		 };
 	}catch(e:Error | any){
 		if( e.code === "ESRCH") console.log("Child has already been killed");
-
 		console.log(e);
 	}
 
@@ -44,4 +43,5 @@ async function main(){
 
 	process.on("exit", () => spawnChild(execPath, pidPath))
 };
+
 main();

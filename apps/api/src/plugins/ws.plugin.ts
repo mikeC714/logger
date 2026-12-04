@@ -4,7 +4,18 @@ import { date } from "@tlog/lib";
 import type { FastifyInstance } from "fastify";
 
 
+
+async function joinRoom(clientSocket:any, fastify:FastifyInstance){
+	try{
+		await clientSocket.join(clientSocket.user)
+		fastify.log.info(`Socket:${clientSocket.id} joined room: ${clientSocket.user}`);
+	}catch(e:Error | any){
+		fastify.log.error(`Join failed for:${clientSocket.id}, ${e.message}`);
+	}
+};
+
 function ws_plugin(fastify:any, opts:{}){
+
 	const io = new Server(fastify.server, {
 		cors:{ methods:["POST"] },
 		connectionStateRecovery:{
@@ -59,16 +70,8 @@ function ws_plugin(fastify:any, opts:{}){
 		}
 		// disconnect
 		// return err 
-	})
-}
+	});
 
-async function joinRoom(clientSocket:any, fastify:FastifyInstance){
-	try{
-		await clientSocket.join(clientSocket.user)
-		fastify.log.info(`Socket:${clientSocket.id} joined room: ${clientSocket.user}`);
-	}catch(e:Error | any){
-		fastify.log.error(`Join failed for:${clientSocket.id}, ${e.message}`);
-	}
-}
+};
 
 export const SOCKET_PLUGIN = fp(ws_plugin);

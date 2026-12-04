@@ -1,11 +1,8 @@
 import { Database } from "bun:sqlite";
 import type { MSG } from "../types/msgData.d.ts";
+import type { USER } from "../types/user.d.ts";
 
 
-type USER = {
-	user:string;
-	hash:string;
-}
 export class DB{
 	private limit:number = 40;
 	private db:Database;
@@ -20,10 +17,7 @@ export class DB{
 		try{
 			const row = this.db.query<USER, [string]>("SELECT hash FROM boss WHERE user = ?").get(username);
 
-
-			if(!row){
-				return null;
-			};
+			if(!row) return null;
 			if(!(await Bun.password.verify(username, row.hash))) throw new Error("User not found");
 
 			const { hash } = row;
@@ -58,6 +52,7 @@ export class DB{
 	// RECIEVING 
 	// DELETING
 	// ALL KEY RELATED
+	
 	create = (key:string, hash:string):boolean => {
 		try{
 			this.db.run("INSERT INTO bank (project_key, secret) VALUES (?, ?)", [key, hash]);
@@ -95,6 +90,7 @@ export class DB{
 	// DELETING
 	// WRITTING
 	// ALL LOG RELATED
+	
 	getPreviewLogs = async(key:string):Promise<any> => {
 		try{
 			const logs = this.db.query("SELECT * FROM logs WHERE project_key = ? ORDER BY rowid DESC LIMIT ?").all(key, this.limit);

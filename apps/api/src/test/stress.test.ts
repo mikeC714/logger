@@ -39,7 +39,7 @@ before(async() => {
 	}catch(e){
 		throw e;
 	}
-})
+});
 
 after(async() => {
 	await new Promise<void>((res) => {
@@ -49,17 +49,20 @@ after(async() => {
 	await app.close();
 });
 
-test("Send log to client socket", { timeout: 800_000, } ,async() => {
+test("Send log to client socket", { timeout: 10_000, } ,async() => {
 	console.time()
 	const start = process.memoryUsage().heapUsed
+
 	let res:any;
-	for(let i = 0; i < 1000; i++){
+	for(let i = 0; i < 10_000; i++){
 		res = await req	
 				.post("/api/log")
 				.set("Content-type", "application/json")
 				.send(log);	 
-	}
+	};
+
 	assert.strictEqual(res.ok, true);
+
 	const end = process.memoryUsage().heapUsed
 	const memory = end - start;
 	console.log(`MEMORY USED MB:`,(memory / 1024 / 1024).toFixed(2));
