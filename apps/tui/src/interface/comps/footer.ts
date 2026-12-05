@@ -1,5 +1,5 @@
 import { BoxRenderable, TextRenderable } from "@opentui/core";
-import { PALETTE } from "../palette.ts";
+import { PALETTE } from "../utils/palette.ts";
 import type { MAIN_HINTS, MAIN_FOOTER_MODE, DISPLAY_FOOTER_MODE, DISPLAY_HINTS } from "../../types/hints.d.ts";
 
 

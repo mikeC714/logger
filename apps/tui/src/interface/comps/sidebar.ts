@@ -1,5 +1,5 @@
 import { BoxRenderable, SelectRenderable, SelectRenderableEvents } from "@opentui/core";
-import { PALETTE } from "../palette.ts";
+import { PALETTE } from "../utils/palette.ts";
 
 export function SideBar(main: any, initialNames: Array<string> | Array<[string, string]>, onHover: (name: string | null, mode:string | null) => void) {
 	const container = new BoxRenderable(main, {

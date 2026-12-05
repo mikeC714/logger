@@ -1,5 +1,5 @@
 import { BoxRenderable, TextRenderable, InputRenderable, InputRenderableEvents } from "@opentui/core";
-import { PALETTE } from "../palette.ts";
+import { PALETTE } from "../utils/palette.ts";
 import type { OVERLAY_CALLBACKS, OVERLAY_MODE } from "../../types/overlay.d.ts";
 
 

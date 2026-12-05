@@ -6,14 +6,14 @@ import { Log } from "../../app/log.ts";
 import type { DISPLAY_HINTS } from "../../types/hints.d.ts";
 import type { LOG_ENTRY } from "../../types/log.d.ts";
 
+type DISPLAY_CB = { onBack:() => void };
+
 const HINTS:DISPLAY_HINTS = {
 	normal: "[r] refresh  [/] search",
 	search: "SEARCH — type a filter, Enter to apply, Esc to cancel",
 	refresh: "REFRESH — refresh log"
 } 
-type DisplayCallbacks = { onBack:() => void };
-
-export function DisplayPage(main:any, log:Log, { onBack }:DisplayCallbacks){
+export function DisplayPage(main:any, log:Log, { onBack }:DISPLAY_CB){
 	let projectKey: string | null = null;
 	let active = false;
 

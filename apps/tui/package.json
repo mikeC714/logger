@@ -1,8 +1,10 @@
 {
   "name": "@tlog/tui",
-  "private":true,
+  "private": true,
   "type": "module",
-  "bin": { "tlog": "./dist/main.js" },
+  "bin": {
+    "tlog": "./dist/main.js"
+  },
   "scripts": {
     "dev": "bun run --watch ./src/main.ts",
     "test": "bun test --env-file=.env"
@@ -15,7 +17,7 @@
   },
   "dependencies": {
     "@opentui/core": "^0.4.5",
-    "socket.io-client": "^4.8.3",
-    "@tlog/lib":"*"
+    "@tlog/lib": "*",
+    "socket.io-client": "^4.2.0"
   }
 }
