@@ -10,10 +10,6 @@ export function App(main:any, log:Log, user:string){
 	});
 	main.root.add(container);
 
-	const home = HomePage(main, log, user, { onOpen: (key) => show("display", key) });
-	const display = DisplayPage(main, log, { onBack: () => show("home") });
-
-
 	function show(page: "home" | "display", value?:string){
 		container.remove(home.Home);
 		container.remove(display.Display);
@@ -29,6 +25,9 @@ export function App(main:any, log:Log, user:string){
 			display.setActive(true);
 		};
 	};
+
+	const home = HomePage(main, log, user, { onOpen: (key) => show("display", key) });
+	const display = DisplayPage(main, log, { onBack: () => show("home") });
 
 	show("home");
 	

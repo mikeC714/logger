@@ -56,7 +56,7 @@ export function Body(main: any) {
 		
 	function showRecentEntries(projectKey:string, entries:Array<LOG_ENTRY>){
 		container.title = `${projectKey}: recent entries (${entries.length})`
-	}
+	};
 
 	function unhide(user:string, projectKey:string, entries:Array<LOG_ENTRY>){
 		unhidden = !unhidden;
@@ -65,7 +65,7 @@ export function Body(main: any) {
 		}else{
 			showRecentEntries(projectKey, entries)		
 		}
-	}
+	};
 
 	function showEmpty() {
 		container.title = "select a log";

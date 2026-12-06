@@ -1,9 +1,10 @@
 import { Database } from "bun:sqlite";
-import type { MSG } from "../types/msgData.d.ts";
+import type { LOG_DATA, LOG_QUERY } from "../types/data/log.d.ts";
 import type { USER } from "../types/user.d.ts";
+import type { DB_API } from "../types/api/db.d.ts";
 
 
-export class DB{
+export class DB implements DB_API{
 	private limit:number = 40;
 	private db:Database;
 	public user:string; 
@@ -48,10 +49,10 @@ export class DB{
 		}
 	};
 
+	// ALL KEY RELATED
 	// CREATING
 	// RECIEVING 
 	// DELETING
-	// ALL KEY RELATED
 	
 	create = (key:string, hash:string):boolean => {
 		try{
@@ -71,7 +72,7 @@ export class DB{
 		}
 	};
 
-	deleteKey = (key:string) => {
+	deleteProject = (key:string) => {
 		try{
 			this.db.run("DELETE FROM bank WHERE project_key = ?", [key]);
 		}catch(e){
@@ -79,17 +80,17 @@ export class DB{
 		}
 	};
 
-	deleteAllKeys = () => {
+	deleteAllProjects = () => {
 		try{
 			this.db.query("DELETE FROM bank").run();
 		}catch(e){
 		}
 	}
 
+	// ALL LOG RELATED
 	// RECIEVING 
 	// DELETING
 	// WRITTING
-	// ALL LOG RELATED
 	
 	getPreviewLogs = async(key:string):Promise<any> => {
 		try{
@@ -115,7 +116,7 @@ export class DB{
 		}
 	};
 
-	getWarnAndErrorCount = async(key:string):Promise<{debug:number, warn:number, error:number, fatal:number} | any> => {
+	getAnalytics = async(key:string):Promise<{debug:number, warn:number, error:number, fatal:number} | any> => {
 		try{
 			const query = this.db.query<{ count:number }, [string, string]>("SELECT COUNT(*) AS count FROM logs WHERE project_key = ? AND level = ?");
 
@@ -136,7 +137,7 @@ export class DB{
 		}
 	}
 
-	write = async(key:string, logs:Array<MSG>):Promise<boolean> => {
+	write = async(key:string, logs:Array<LOG_DATA>):Promise<boolean> => {
 		const queryInsert = this.db.prepare("INSERT INTO logs (project_key, level, msg, meta) VALUES (?,?,?,?)");
 		try{
 
@@ -162,7 +163,7 @@ export class DB{
 
 	getLogsUsingQuery = async(projectKey:string, query:string) => {
 		try{
-			return this.db.query(`SELECT * FROM logs WHERE project_key = ? AND (created_at LIKE ? OR level LIKE ?)`).all(projectKey, query, query);
+			return this.db.query<LOG_QUERY, [string, string, string]>(`SELECT * FROM logs WHERE project_key = ? AND (created_at LIKE ? OR level LIKE ?)`).all(projectKey, query, query);
 		}catch(e){
 			throw e;
 		}

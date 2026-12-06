@@ -6,7 +6,7 @@ on:
     branches: ["main"]
 
   push:
-    branches: ["main"]
+    branches: ["main", "dev"]
 
 
 permissions:
@@ -36,3 +36,7 @@ jobs:
 
       - name: Run tests
         run: npm run test
+
+      # - name: Clear any possible test initialzations
+      #   run: node "../../scripts/cleanup.js" 
+      #   work on script doesn't work currently 

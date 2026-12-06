@@ -2,7 +2,7 @@
   "name": "tlog",
   "version": "1.0.0",
   "private": true,
-  "type":"module",
+  "type": "module",
   "workspaces": [
     "apps/*",
     "packages/lib",
@@ -12,7 +12,7 @@
     "dev:api": "npm run dev -w @tlog/api",
     "dev:tui": "bun run dev -w @tlog/tui",
     "dev:sdk": "npm run dev -w @tlog/logger",
-    "lint":"npx tsc --noEmit -p apps/api && npx tsc --noEmit -p apps/tui && npx tsc --noEmit -p packages/sdk",
+    "lint": "npx tsc --noEmit -p apps/api && npx tsc --noEmit -p apps/tui && npx tsc --noEmit -p packages/sdk",
     "build:all": "npx tsc -p apps/api && npx tsc -p apps/tui && npx tsc -p packages/sdk",
     "test": "npm test --workspaces --if-present"
   },
@@ -28,10 +28,10 @@
   },
   "homepage": "https://github.com/mikeC714/logger#readme",
   "dependencies": {
-    "@tlog/lib":"*"
+    "@tlog/lib": "*"
   },
   "devDependencies": {
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
   }
 }

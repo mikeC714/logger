@@ -1,19 +1,14 @@
 import { LogTable } from "../comps/table.ts";
 import { Footer } from "../comps/footer.ts";
-import { Overlay } from "../comps/input.ts";
+import { Input } from "../comps/input.ts";
 import { BoxRenderable } from "@opentui/core";
-import { Log } from "../../app/log.ts";
-import type { DISPLAY_HINTS } from "../../types/hints.d.ts";
-import type { LOG_ENTRY } from "../../types/log.d.ts";
+import { DISPLAY_HINTS } from "../utils/hints.ts";
+import type { LOG_API } from "../../types/api/log.d.ts";
+import type { LOG_DATA } from "../../types/data/log.d.ts";
+import type { DISPLAY_CB } from "../../types/cb.d.ts";
 
-type DISPLAY_CB = { onBack:() => void };
 
-const HINTS:DISPLAY_HINTS = {
-	normal: "[r] refresh  [/] search",
-	search: "SEARCH — type a filter, Enter to apply, Esc to cancel",
-	refresh: "REFRESH — refresh log"
-} 
-export function DisplayPage(main:any, log:Log, { onBack }:DISPLAY_CB){
+export function DisplayPage(main:any, log:LOG_API, { onBack }:DISPLAY_CB){
 	let projectKey: string | null = null;
 	let active = false;
 
@@ -25,23 +20,23 @@ export function DisplayPage(main:any, log:Log, { onBack }:DISPLAY_CB){
 	});
 
 	const { table, showLog, showEmpty } = LogTable(main, projectKey!);
-	const { footer, showWarnErrorCount, setMode } = Footer(main, HINTS);		
-	const { input, open, close, isOpen, cancel } = Overlay(main, {
-		onSubmit:(_, value) => handleOverlaySubmit(value),
-		onCancel: () => handleOverlayCancel()
+	const { footer, showWarnErrorCount, setMode } = Footer(main, DISPLAY_HINTS);		
+	const { input, open, close, isOpen, cancel } = Input(main, {
+		onSubmit:(_, value) => handleInputSubmit(value),
+		onCancel: () => handleInputCancel()
 	});
 
 	async function load(query = ""){
 		const key = projectKey;
 		if(!key) return;
 		try{
-			const logs:Array<LOG_ENTRY> | any = query
+			const logs:Array<LOG_DATA> | any = query
 				? await log.filterLog(key, query)
 				: await log.getAllLogs(key);
 
 			if(logs?.length === 0 || logs === undefined) showEmpty(key); 
 
-			showLog(key, logs)
+			showLog(key, logs);
 			main.requestRender();
 		}catch(e){
 			console.error(`FAILURE:${e}`);
@@ -53,47 +48,55 @@ export function DisplayPage(main:any, log:Log, { onBack }:DISPLAY_CB){
 		projectKey = key;
 		setMode("normal");
 		load();
-		log.getLogErrorAndWarnCount(key).then((count:any) => {
+		log.getLogAnalytics(key).then((count:any) => {
 			if(key === projectKey) showWarnErrorCount(count);
-		})
+		});
 	};
 
-	function openSearch(){
+	function openFilter(){
 		setMode("filter");
 		open("filter");
 	};
 
-	function handleOverlaySubmit(value:string){
+	function handleInputSubmit(value:string){
 		load(value.trim());
 		setMode("normal");
 	};
 
-	function handleOverlayCancel(){
+	function handleInputCancel(){
 		setMode("normal");
 		close();
 	};
 
 	main.keyInput.on("keypress", (key: any) => {
+		if(!active) return;
+
 		if (isOpen()) {
-			if (key.name === "escape") cancel();
-			return; 
-		}
-			if(!active) return;
-			if(isOpen()){
-				if(key.name === "escape") cancel();
-				return;
-			}
-			switch (key.name) {
-				case "r": load(); break;
-				case "/": 
-					openSearch(); 
-					key.preventDefault();
-				break;
-				case "escape": onBack(); break;
+			if (key.name === "escape"){
+				cancel();
+				key.preventDefault();
 			};
+				
+			return; 
+		};
+
+		switch (key.name) {
+			case "r": 
+				load(); 
+				key.preventDefault();
+			break;
+			case "/": 
+				openFilter(); 
+				key.preventDefault();
+			break;
+			case "escape": 
+				onBack(); 
+				key.preventDefault();
+			break;
+		};
 	});
 
-	container.add(table)
+	container.add(table);
 	container.add(input);
 	container.add(footer);
 
@@ -101,7 +104,7 @@ export function DisplayPage(main:any, log:Log, { onBack }:DISPLAY_CB){
 		Display:container,
 		setValue,
 		setActive(value:boolean){ active = value }
-	}
+	};
 }
 
 

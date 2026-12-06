@@ -1,9 +1,10 @@
 import { DB } from "./db.ts";
-import type { MSG_DATA } from "../types/msgData.d.ts";
+import type { LOG_API } from "../types/api/log.d.ts";
+import type { MSG_DATA } from "../types/data/msgData.d.ts";
 
 export const LOG_COLUMNS = ["timestamp", "msg", "metaData"] as const;
 
-export class Log {
+export class Log implements LOG_API{
 	protected LogKeys:Map<string, string> = new Map();
 	private db:DB;
 
@@ -25,7 +26,7 @@ export class Log {
 		};
 	}
 
-	list = ():Array<string> | Array<[string, string]> => {
+	list = ():Array<string> => {
 		let keys:Array<string> = [];
 		if(this.LogKeys.size === 0) return keys;
 
@@ -33,13 +34,12 @@ export class Log {
 			keys.push(key);
 		};
 
-		console.log(keys)
-
 		return keys;
 	};
 
 	filter = async(query:string):Promise<Array<[string, string]>> => {
 		let results:Array<[string, string]> = [];
+
 		for(const [key, secret] of this.LogKeys.entries()){
 			if(key.includes(query)){
 				results.push([key, secret]);
@@ -53,6 +53,7 @@ export class Log {
 	// CREATING A BANK
 	create = async(projectKey:string):Promise<boolean | void> => {
 		if(this.LogKeys.has(projectKey)) return; 
+
 		try{
 			const secret = Bun.SHA256.hash(projectKey, "hex");
 			this.db.create(projectKey, secret);
@@ -68,7 +69,7 @@ export class Log {
 	delete = async(projectKey:string):Promise<void> => {
 		if(!this.LogKeys.has(projectKey)) return;
 		try{
-			this.db.deleteKey(projectKey);
+			this.db.deleteProject(projectKey);
 			this.LogKeys.delete(projectKey);
 		}catch(e){
 			console.error("FAILURE. Failed to delete log");	
@@ -88,9 +89,9 @@ export class Log {
 	};
 
 	// PREVIEW LOG
-	preview = (projectKey:string) => {
+	preview = async(projectKey:string) => {
 		try{
-			return this.db.getPreviewLogs(projectKey);
+			return await this.db.getPreviewLogs(projectKey);
 		}catch(e:any){
 			console.error(`FAILURE. Failed to fetch log:${projectKey} previews`);	
 			process.exit(1);
@@ -108,9 +109,9 @@ export class Log {
 		}
 	};
 
-	getLogErrorAndWarnCount = async(projectKey:string) => {
+	getLogAnalytics = async(projectKey:string) => {
 		try{
-			return await this.db.getWarnAndErrorCount(projectKey);
+			return await this.db.getAnalytics(projectKey);
 		}catch(e){
 			console.log(`FAILURE. Failed to fetch all ${projectKey} warning and error count.`)
 		}

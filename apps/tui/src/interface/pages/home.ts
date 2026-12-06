@@ -2,21 +2,12 @@ import { BoxRenderable } from "@opentui/core";
 import { SideBar } from "../comps/sidebar.ts";
 import { Body } from "../comps/body.ts";
 import { Footer } from "../comps/footer.ts";
-import { Overlay } from "../comps/input.ts";
-import type { Log } from "../../app/log.ts";
-import type { MAIN_HINTS } from "../../types/hints.d.ts";
+import { Input } from "../comps/input.ts";
+import { HOME_HINTS } from "../utils/hints.ts";
+import type { LOG_API } from "../../types/api/log.d.ts";
+import type { HOME_CB } from "../../types/cb.d.ts";
 
-
-const HINTS:MAIN_HINTS = {
-	normal: "[n] create   [d] delete   [h] hide/unhide   [r] refresh   [/] search",
-	create: "CREATE — type a logName, Enter to confirm, Esc to cancel",
-	delete: "DELETE — retype the logName to confirm, Esc to cancel",
-	search: "SEARCH — type a filter, Enter to apply, Esc to cancel",
-};
-
-type HomeCallbacks = { onOpen: (projectKey:string) => void }
-
-export function HomePage(main:any, log:Log, user:string, { onOpen }: HomeCallbacks) {
+export function HomePage(main:any, log:LOG_API, user:string, { onOpen }:HOME_CB) {
 	let currentQuery = "";
 	let currHovered = "";
 	let currEntries:Array<string | any> = [];
@@ -48,13 +39,13 @@ export function HomePage(main:any, log:Log, user:string, { onOpen }: HomeCallbac
 	);
 
 	const { body, unhide, showRecentEntries, showLog, showEmpty } = Body(main);
-	const { footer, showWarnErrorCount, setMode: setFooterMode } = Footer(main, HINTS);
-	const { input, open, isOpen, close, cancel } = Overlay(main, {
+	const { footer, showWarnErrorCount, setMode: setFooterMode } = Footer(main, HOME_HINTS);
+	const { input, open, isOpen, close, cancel } = Input(main, {
 		onSubmit: (mode, value) => {
 			currHovered = value;
-			handleOverlaySubmit(mode, value) 
+			handleInputSubmit(mode, value) 
 		},
-		onCancel: () => handleOverlayCancel(),
+		onCancel: () => handleInputCancel(),
 	});
 
 	function handleHover(projectKey: string | null) {
@@ -66,26 +57,26 @@ export function HomePage(main:any, log:Log, user:string, { onOpen }: HomeCallbac
 			currEntries = entries;
 			showLog(projectKey, entries)
 		});
-		log.getLogErrorAndWarnCount(projectKey).then((count:any) => showWarnErrorCount(count));	
+		log.getLogAnalytics(projectKey).then((count:any) => showWarnErrorCount(count));	
 	};
 
 	async function refreshSidebar() {
 		const visible = await log.filter(currentQuery);
 		sideBar.setNames(visible, log.list().length);
 		if (visible.length === 0) showEmpty();
-	}
+	};
 
 	function returnToNormal() {
 		setFooterMode("normal");
 		close();
 		sideBar.focus();
-	}
+	};
 
-	function handleOverlayCancel() {
+	function handleInputCancel() {
 		returnToNormal();
-	}
+	};
 
-	function handleOverlaySubmit(mode:any, value: string) {
+	function handleInputSubmit(mode:any, value: string) {
 		switch (mode) {
 			case "create":
 				log.create(value).then(() => {
@@ -101,39 +92,47 @@ export function HomePage(main:any, log:Log, user:string, { onOpen }: HomeCallbac
 					returnToNormal();
 				});
 			break;
-			case "search":
+			case "filter":
 				currentQuery = value;
 				refreshSidebar();
 				returnToNormal();
 			break;
-		}
-	}	
+		};
+	};	
 
 	function openCreate() {
 		setFooterMode("create");
 		open("create");
-	}
+	};
 	function openDelete() {
 		const target = sideBar.getHovered();
 		if (!target) return; 
+
 		setFooterMode("delete");
 		open("delete", target);
-	}
-	function openSearch() {
-		setFooterMode("search");
-		open("search");
-	}
+	};
+	function openFilter() {
+		setFooterMode("filter");
+		open("filter");
+	};
 	function refresh(){
-		 log.preview(currHovered);	
-	}
+		log.preview(currHovered);	
+	};
+	function clearFilter(){
+		currentQuery = "";
+		refreshSidebar();
+	};
+
 
 	main.keyInput.on("keypress", (key: any) => {
 		if(!active) return;
-		if (isOpen()) {
+
+		if(isOpen()) {
 			if (key.name === "escape") cancel();
 			return; 
-		}
-		switch (key.name) {
+		};
+
+		switch (key.name){
 			case "n": 
 				openCreate(); 
 				key.preventDefault();
@@ -151,7 +150,11 @@ export function HomePage(main:any, log:Log, user:string, { onOpen }: HomeCallbac
 				key.preventDefault();
 			break; 
 			case "/":
-				openSearch(); 
+				openFilter(); 
+				key.preventDefault();
+			break;
+			case "c":
+				clearFilter();
 				key.preventDefault();
 			break;
 		};
@@ -171,4 +174,4 @@ export function HomePage(main:any, log:Log, user:string, { onOpen }: HomeCallbac
 			if(value) sideBar.focus();
 		}
 	};
-}
+};

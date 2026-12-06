@@ -1,6 +1,6 @@
 import { build } from "./app.ts";
 import { spawnChild } from "./child/child.ts";
-import { readFileSync, unlinkSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 
@@ -22,7 +22,7 @@ async function main(){
 		 if(pid){
 			 try{
 				 process.kill(-pid, "SIGTERM"); 
-				 unlinkSync(pidPath);
+				 rmSync(pidPath);
 			 }catch(e:Error | any){
 				 if(e.code === "ENOENT") console.log("There was no child"); 
 			 }

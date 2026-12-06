@@ -1,10 +1,11 @@
 import { BoxRenderable, TextRenderable, InputRenderable, InputRenderableEvents } from "@opentui/core";
 import { PALETTE } from "../utils/palette.ts";
-import type { OVERLAY_CALLBACKS, OVERLAY_MODE } from "../../types/overlay.d.ts";
+import type { OVERLAY_CALLBACKS, OVERLAY_MODE } from "../../types/layout/overlay.d.ts";
 
+export function Input(main:any, callbacks:OVERLAY_CALLBACKS) {
+	let mode:OVERLAY_MODE | null = null;
+	let deleteTarget: string | null = null;
 
-
-export function Overlay(main: any, callbacks: OVERLAY_CALLBACKS) {
 	const container = new BoxRenderable(main, {
 		id: "overlay",
 		position: "absolute",
@@ -26,12 +27,10 @@ export function Overlay(main: any, callbacks: OVERLAY_CALLBACKS) {
 	const input = new InputRenderable(main, { id: "overlay-input", width: "100%", value: "" });
 	const hintText = new TextRenderable(main, { id: "overlay-hint", content: "Enter to confirm  ·  Esc to cancel", fg: PALETTE.border });
 
-	let mode: OVERLAY_MODE | null = null;
-	let deleteTarget: string | null = null;
-
-	function open(nextMode: OVERLAY_MODE, target?: string) {
+	function open(nextMode:OVERLAY_MODE, target?:string) {
 		mode = nextMode;
 		deleteTarget = nextMode === "delete" ? target ?? null : null;
+
 		hintText.content = "Enter to confirm  ·  Esc to cancel";
 		hintText.fg = PALETTE.border;
 
@@ -44,10 +43,6 @@ export function Overlay(main: any, callbacks: OVERLAY_CALLBACKS) {
 				container.title = "Delete log";
 				input.placeholder = deleteTarget ?? "";
 			break;
-			case "search":
-				container.title = "Search logs";
-				input.placeholder = "search text";
-			break;
 			case "filter":
 				container.title = "Filter log";
 				input.placeholder = "Filter search";
@@ -57,25 +52,25 @@ export function Overlay(main: any, callbacks: OVERLAY_CALLBACKS) {
 		container.visible = true;
 		input.value = "";
 		input.focus();
-	}
+	};
 
-	function close() {
+	function close(){
 		input.blur();
 		container.visible = false;
 		mode = null;
 		deleteTarget = null;
-	}
+	};
 
 	function isOpen(): boolean {
 		return mode !== null;
-	}
+	};
 
 	function cancel() {
 		if (!mode) return;
 		const finishedMode = mode;
 		close();
 		callbacks.onCancel(finishedMode);
-	}
+	};
 
 	input.on(InputRenderableEvents.ENTER, () => {
 		if (!mode) return;
@@ -86,7 +81,7 @@ export function Overlay(main: any, callbacks: OVERLAY_CALLBACKS) {
 			hintText.fg = PALETTE.msgColor.fatal;
 			input.value = "";
 			return;
-		}
+		};
 
 		const finishedMode = mode;
 		close();
