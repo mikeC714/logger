@@ -34,5 +34,6 @@ export async function err_plugin(fastify:any, opts:{}){
 	});
 
 }
+
 export const ERR_PLUGIN = fp(err_plugin); 
 

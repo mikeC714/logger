@@ -1,17 +1,17 @@
-import { SocketService } from "../socket/ws.service.ts";
-import type { MSG_DATA } from "../types/msgData.d.ts";
+import type { SOCKET_API } from "../types/api/ws.d.ts"; 
 import type { FastifyRequest, FastifyReply } from "fastify"
+import type { LOG_API } from "../types/api/log.d.ts";
+import type { LOG_REQ } from "../types/server/req.d.ts";
 
 
-type REQ_BODY = { key:string, projectKey:string, logs:Array<MSG_DATA> }
 
-export class Log{
-	socketService:SocketService;
-	constructor(socketService:SocketService){
+export class Log implements LOG_API{
+	socketService:SOCKET_API;
+	constructor(socketService:SOCKET_API){
 		this.socketService = socketService;
 	}
 
-	log = async(req:FastifyRequest<{Body:REQ_BODY}>, rep:FastifyReply) => {
+	log = async(req:FastifyRequest<{Body:LOG_REQ}>, rep:FastifyReply) => {
 		const { key, projectKey, logs } = req.body;
 		const body = { projectKey, logs };
 		await this.socketService.writeToClient(key, body);

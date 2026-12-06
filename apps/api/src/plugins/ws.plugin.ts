@@ -75,3 +75,6 @@ function ws_plugin(fastify:any, opts:{}){
 };
 
 export const SOCKET_PLUGIN = fp(ws_plugin);
+
+
+
