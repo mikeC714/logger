@@ -1,6 +1,6 @@
 import { Database } from "bun:sqlite";
 import type { LOG_DATA, LOG_QUERY } from "../types/data/log.d.ts";
-import type { USER } from "../types/user.d.ts";
+import type { USER } from "../types/data/user.d.ts";
 import type { DB_API } from "../types/api/db.d.ts";
 
 

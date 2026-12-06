@@ -1,3 +1,4 @@
+import { Database } from "bun:sqlite";
 import type { LOG_QUERY, LOG_DATA } from "../data/log.d.ts";
 
 interface DB_API{
