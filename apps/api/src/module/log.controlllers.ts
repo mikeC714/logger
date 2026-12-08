@@ -7,6 +7,7 @@ import type { LOG_REQ } from "../types/server/req.d.ts";
 
 export class Log implements LOG_API{
 	socketService:SOCKET_API;
+
 	constructor(socketService:SOCKET_API){
 		this.socketService = socketService;
 	}

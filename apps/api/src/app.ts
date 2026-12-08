@@ -23,6 +23,7 @@ function createLogStream(getApp: () => FastifyInstance | undefined){
 
 				const app = getApp();
 				// if (app) await sendLog(process.env.LOG_MACHINE!, process.env.APP_KEY!, entry, app);
+
 				process.stdout.write(entry + "\n");
 			}catch(e){
 				process.stderr.write(`log error: ${String(e)}\n`);
