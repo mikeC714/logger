@@ -1,7 +1,7 @@
 import { Server } from "socket.io";
+import type { FastifyBaseLogger } from "fastify";
 import { date } from "@tlog/lib";
 import type { MSG_DATA } from "../types/data/msgData.d.ts";
-import type { FastifyBaseLogger } from "fastify";
 import type { SOCKET_API } from "../types/api/ws.d.ts";
 
 export class SocketService implements SOCKET_API{
