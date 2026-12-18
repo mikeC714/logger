@@ -9,38 +9,14 @@ import { logRoutes } from "./module/log.routes.ts";
 import { healthRoutes } from "./module/health.routes.ts";
 import type { FastifyInstance } from "fastify";
 
-// callback is used to be able to obtain the app instance 
-// this is due to the once the stream is being instantiated app will most likely be undefined still testing this out
-function createLogStream(getApp: () => FastifyInstance | undefined){
-	return {
-		async write(msg: string) {
-			try {
-				const line = JSON.parse(msg);
-				const entry = JSON.stringify({
-					...line,
-					time: new Date(line.time).toISOString().split("T").join(" "),
-				});
-
-				const app = getApp();
-				// if (app) await sendLog(process.env.LOG_MACHINE!, process.env.APP_KEY!, entry, app);
-
-				process.stdout.write(entry + "\n");
-			}catch(e){
-				process.stderr.write(`log error: ${String(e)}\n`);
-			}
-		},
-	};
-};
-
 
 export async function build(opts = {}){
-	let app:FastifyInstance | undefined;
+	let app:FastifyInstance;
+	const file = process.env.LOG_PATH;
+
 	app = fastify({
 			logger:{ 
-				// instead of passing app to log stream
-				// app is passed via callBack and is used whenever the createLogStream is needed
-				// since the app instance will be undefined at the point of registry
-				stream: createLogStream(() => app) 
+				file: file ?? "/var/log/tlog"
 			},
 			https:{
 				key:readFileSync(join("")),
