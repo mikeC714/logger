@@ -33,11 +33,6 @@ export const LOG_SCHEMA = {
 		},
 	},
 	response: {
-		201: {
-			type: "object",
-			properties:{
-				ok: { type: "boolean" },
-			}
-		},
+		201: { },
 	}
 };

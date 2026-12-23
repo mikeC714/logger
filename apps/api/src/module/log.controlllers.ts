@@ -14,9 +14,8 @@ export class Log implements LOG_API{
 
 	log = async(req:FastifyRequest<{Body:LOG_REQ}>, rep:FastifyReply) => {
 		const { key, projectKey, logs } = req.body;
-		const body = { projectKey, logs };
-		await this.socketService.writeToClient(key, body);
-		return rep.code(201).send({ ok:true })
+		await this.socketService.writeToClient(key, { projectKey, logs });
+		return rep.code(201).send();
 	};
 }
 

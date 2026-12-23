@@ -1,16 +1,16 @@
 import { encrypt, apiFetch } from "@tlog/lib";
 import { ConfigurationError } from "./errors.ts";
-import type { LOG_CONFIG, LOG_NOTI_CONFIG, LOG_META_OPTS, LOG_LVLS, LOG_OPTS } from "./types/config.d.ts";
+import type { LOG_CONFIG, LOG_NOTI_CONFIG, LOG_META_OPTS, LOG_LVLS, LOG_OPTS, LOGGER } from "./types/config.d.ts";
 
-export class Logger{
+export class Logger implements LOGGER{
 	//TODO
 	// change to real host 
-	private server:string = "some server host";
+	private readonly server:string = "some server host";
 	private readonly batchLimit:number = 20;
 	private readonly timeLimit:number = 5000;
-	private timer:any = null;
-	private batch:Array<object> = []; 
-	private LEVELS:Array<string> = ["info","warn","error","fatal","debug",];
+	private timer:ReturnType<typeof setTimeout> | null = null;
+	private batch:Array<LOG_OPTS> = []; 
+	private LEVELS:Array<LOG_LVLS> = ["info","warn","error","fatal","debug",];
 	private metaOpts:LOG_META_OPTS = {
 		userId:"",
 		username:"",
@@ -51,7 +51,7 @@ export class Logger{
 		if(Object.keys(this.metaOpts).every((key) => this.metaOpts[key] !== options[key])) throw new Error(`${JSON.stringify(options)} don't match the given fields ${JSON.stringify(this.metaOpts)}`); 
 	};
 
-	public log = async(log:LOG_OPTS):Promise<void | any> => {
+	public log = async(log:LOG_OPTS):Promise<void> => {
 		// validate the shape of the parameters
 		this._validate(log);	
 
@@ -97,7 +97,7 @@ export class Logger{
 			// encrypt the user's keys since this is vunerable
 			const key = await encrypt(this.config.userKey);
 
-			const res:any = await fetch(this.server,{
+			const res = await fetch(this.server,{
 				method:"POST",
 				headers:{
 					"Content-Type": "application/json"

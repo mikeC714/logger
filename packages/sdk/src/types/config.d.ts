@@ -1,10 +1,4 @@
-enum LOG_LVLS{
-	info = "info",
-	warn = "warn",
-	error = "error",
-	fatal = "fatal",
-	debug = "debug",
-}; 
+type LOG_LVLS = "info" | "warn" | "error" | "fatal"| "debug";
 
 interface LOG_NOTI_CONFIG{
 	send:boolean;
@@ -34,11 +28,13 @@ interface LOG_CONFIG{
 
 interface LOG_OPTS{
 	[key:string]: string | LOG_META_OPTS;
-	lvl:string;
+	lvl:LOG_LVLS;
 	msg:string;
 	meta:LOG_META_OPTS;
 };
 
+interface LOGGER{
+	log:(log:LOG_OPTS) => Promise<void>;	
+};
 
-
-export { LOG_CONFIG, LOG_NOTI_CONFIG, LOG_META_OPTS, LOG_LVLS, LOG_OPTS };
+export { LOG_CONFIG, LOG_NOTI_CONFIG, LOG_META_OPTS, LOG_LVLS, LOG_OPTS, LOGGER };
