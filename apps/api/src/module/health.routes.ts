@@ -4,7 +4,6 @@ import { AppError } from "../errors/app.err.ts";
 import { decrypt } from "@tlog/lib";
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 
-
 interface HEADERS{ "x-machine-key":string };
 
 export function healthRoutes(fastify:FastifyInstance){
